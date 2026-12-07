@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Função Afim f(x) = ax + b | Laboratório Visual Interativo</title>
+  <style>
+    /* ==========================================================================
+       VARIÁVEIS E IDENTIDADE VISUAL ACADÊMICA (AZUL UFMT & VERDE PROFMAT)
+       ========================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --primary-navy: #0f294a;
+      --primary-blue: #0284c7;
+      --primary-blue-light: #e0f2fe;
+      --accent-green: #059669;
+      --accent-green-light: #d1fae5;
+      --accent-amber: #d97706;
+      --accent-amber-light: #fef3c7;
+      --accent-red: #dc2626;
+      --accent-red-light: #fee2e2;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-color: #cbd5e1;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, Monaco, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================================================
+       CABEÇALHO INSTITUCIONAL / ACADÊMICO
+       ========================================================================== */
+    header {
+      background: linear-gradient(135deg, var(--primary-navy) 0%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 1.15rem 1.5rem;
+      box-shadow: var(--shadow-sm);
+      border-bottom: 4px solid var(--accent-green);
+    }
+
+    .header-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .header-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .header-icon {
+      width: 44px;
+      height: 44px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    header p {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    .header-badge {
+      background: rgba(5, 150, 105, 0.25);
+      border: 1px solid #34d399;
+      color: #ecfdf5;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    /* ==========================================================================
+       LAYOUT PRINCIPAL EM GRADE RESPONSIVA
+       ========================================================================== */
+    main {
+      flex: 1;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.25rem;
+      display: grid;
+      grid-template-columns: 1fr 410px;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid #e2e8f0;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    /* ==========================================================================
+       ÁREA DO PLANO CARTESIANO (SVG)
+       ========================================================================== */
+    .canvas-card {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .canvas-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.25rem 0.4rem;
+    }
+
+    .legend-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .svg-wrapper {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 650px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    svg#cartesian-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      user-select: none;
+    }
+
+    /* Animação tracejada para o triângulo auxiliar Δy/Δx */
+    @keyframes dashFlow {
+      to {
+        stroke-dashoffset: -24;
+      }
+    }
+
+    .animated-dash {
+      stroke-dasharray: 6 6;
+      animation: dashFlow 1.2s linear infinite;
+    }
+
+    /* Pulso suave nos pontos notáveis */
+    @keyframes pointPulse {
+      0%, 100% { r: 6; opacity: 1; }
+      50% { r: 8; opacity: 0.85; }
+    }
+
+    .notable-point {
+      animation: pointPulse 2.4s ease-in-out infinite;
+    }
+
+    /* ==========================================================================
+       PAINEL LATERAL DE CONTROLES E ANÁLISE MATEMÁTICA
+       ========================================================================== */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .panel-section {
+      padding: 1.2rem;
+    }
+
+    .section-title {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      color: var(--primary-navy);
+      margin-bottom: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Caixa da Lei de Formação f(x) = ax + b */
+    .formula-display {
+      background: linear-gradient(135deg, #f0f9ff 0%, #ecfdf5 100%);
+      border: 2px solid #bae6fd;
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      text-align: center;
+      margin-bottom: 0.9rem;
+    }
+
+    .formula-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.25rem;
+    }
+
+    .formula-equation {
+      font-family: var(--font-mono);
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--primary-navy);
+    }
+
+    .coef-a { color: var(--primary-blue); }
+    .coef-b { color: var(--accent-green); }
+
+    /* Badge de Classificação da Função */
+    .classification-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 0.9rem;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.92rem;
+      transition: all 0.25s ease;
+    }
+
+    .class-crescente {
+      background: var(--accent-green-light);
+      color: #065f46;
+      border: 1px solid #6ee7b7;
+    }
+
+    .class-decrescente {
+      background: var(--accent-red-light);
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .class-constante {
+      background: var(--accent-amber-light);
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+
+    /* Sliders e Inputs Numéricos */
+    .control-group {
+      margin-bottom: 1.05rem;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.45rem;
+    }
+
+    .control-header label {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .number-input {
+      width: 78px;
+      padding: 0.35rem 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: right;
+      border: 1.5px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--primary-navy);
+      background: var(--bg-subtle);
+      transition: border-color 0.2s;
+    }
+
+    .number-input:focus {
+      outline: none;
+      border-color: var(--primary-blue);
+      background: #ffffff;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--primary-blue);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.45);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].slider-b::-webkit-slider-thumb {
+      background: var(--accent-green);
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.45);
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    /* Botão de Animação Play/Pause */
+    .btn-animate {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--primary-blue) 0%, var(--accent-green) 100%);
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s;
+    }
+
+    .btn-animate:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.32);
+    }
+
+    .btn-animate.playing {
+      background: linear-gradient(135deg, #d97706 0%, #dc2626 100%);
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.28);
+    }
+
+    /* Grade de Casos Especiais */
+    .presets-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.55rem;
+      margin-top: 0.85rem;
+    }
+
+    .btn-preset {
+      padding: 0.55rem 0.65rem;
+      background: var(--bg-subtle);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--primary-navy);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+    }
+
+    .btn-preset:hover {
+      background: var(--primary-blue-light);
+      border-color: var(--primary-blue);
+      color: #0369a1;
+    }
+
+    /* ==========================================================================
+       CARTÕES DE CÁLCULO PASSO A PASSO (RAIZ E EIXO Y)
+       ========================================================================== */
+    .math-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .step-box {
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--primary-blue);
+      border-radius: 0 8px 8px 0;
+      padding: 0.75rem 0.9rem;
+    }
+
+    .step-box.y-axis-box {
+      border-left-color: var(--accent-green);
+    }
+
+    .step-box.slope-box {
+      border-left-color: var(--accent-amber);
+    }
+
+    .step-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--primary-navy);
+      margin-bottom: 0.3rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .step-content {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: #334155;
+      line-height: 1.55;
+    }
+
+    .highlight-coord {
+      display: inline-block;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      padding: 0.1rem 0.45rem;
+      border-radius: 6px;
+      font-weight: 700;
+      color: var(--primary-navy);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CABEÇALHO -->
+  <header>
+    <div class="header-container">
+      <div class="header-title-group">
+        <div class="header-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="20" x2="21" y2="4"></line>
+            <line x1="3" y1="12" x2="21" y2="12" stroke="#93c5fd" stroke-width="1.5"></line>
+            <line x1="12" y1="3" x2="12" y2="21" stroke="#93c5fd" stroke-width="1.5"></line>
+            <circle cx="12" cy="12" r="2.2" fill="#ffffff"></circle>
+            <circle cx="16.5" cy="8" r="2.2" fill="#34d399"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1>Estudo Dinâmico da Função Afim: f(x) = ax + b</h1>
+          <p>Visualização Geométrica, Taxa de Variação e Raiz no Plano Cartesiano</p>
+        </div>
+      </div>
+      <span class="header-badge">Matemática Interativa • SVG</span>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main>
+    <!-- COLUNA ESQUERDA: PLANO CARTESIANO SVG -->
+    <section class="card canvas-card" aria-label="Plano Cartesiano Interativo">
+      <div class="canvas-toolbar">
+        <div class="legend-group">
+          <span class="legend-item">
+            <span class="dot" style="background: #0284c7;"></span> Reta f(x) = ax + b
+          </span>
+          <span class="legend-item">
+            <span class="dot" style="background: #059669;"></span> Corte Eixo Y: (0, b)
+          </span>
+          <span class="legend-item">
+            <span class="dot" style="background: #dc2626;"></span> Raiz Eixo X: (-b/a, 0)
+          </span>
+          <span class="legend-item">
+            <span class="dot" style="background: #d97706;"></span> Taxa Δy / Δx = a
+          </span>
+        </div>
+      </div>
+
+      <div class="svg-wrapper">
+        <!-- ViewBox 600x600: centro (300, 300), escala 26px por unidade (-10 a 10 = 520px) -->
+        <svg id="cartesian-svg" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gráfico da função afim no plano cartesiano de -10 a 10">
+          <defs>
+            <!-- Seta para os eixos positivos -->
+            <marker id="axis-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1e293b"/>
+            </marker>
+            <!-- Seta para o triângulo de variação Δy -->
+            <marker id="delta-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706"/>
+            </marker>
+            <!-- Recorte da área útil do plano cartesiano -->
+            <clipPath id="plot-clip">
+              <rect x="26" y="26" width="548" height="548" rx="6"/>
+            </clipPath>
+          </defs>
+
+          <!-- Fundo suave dos quadrantes -->
+          <rect x="0" y="0" width="600" height="600" fill="#ffffff"/>
+
+          <!-- Camada 1: Grade Cartesiana e Marcações Numéricas (geradas via JS) -->
+          <g id="grid-layer"></g>
+
+          <!-- Camada 2: Eixos X e Y -->
+          <g id="axes-layer">
+            <!-- Eixo X -->
+            <line x1="22" y1="300" x2="578" y2="300" stroke="#1e293b" stroke-width="2.2" marker-end="url(#axis-arrow)"/>
+            <!-- Eixo Y -->
+            <line x1="300" y1="578" x2="300" y2="22" stroke="#1e293b" stroke-width="2.2" marker-end="url(#axis-arrow)"/>
+            <!-- Rótulos dos eixos -->
+            <text x="582" y="290" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#0f294a">x</text>
+            <text x="310" y="22" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#0f294a">y</text>
+            <text x="286" y="316" font-family="monospace" font-size="12" font-weight="700" fill="#475569">0</text>
+          </g>
+
+          <!-- Camada 3: Elementos Geométricos da Função (com recorte na área do gráfico) -->
+          <g clip-path="url(#plot-clip)">
+            <!-- Triângulo Retângulo Auxiliar da Taxa de Variação (Δx = 1, Δy = a) -->
+            <g id="slope-triangle-group">
+              <polygon id="slope-area" points="300,300 326,300 326,274" fill="rgba(217, 119, 6, 0.14)"/>
+              <line id="slope-dx" x1="300" y1="300" x2="326" y2="300" stroke="#d97706" stroke-width="2.2" class="animated-dash"/>
+              <line id="slope-dy" x1="326" y1="300" x2="326" y2="274" stroke="#d97706" stroke-width="2.2" marker-end="url(#delta-arrow)"/>
+            </g>
+
+            <!-- Reta Principal da Função Afim f(x) = ax + b -->
+            <line id="function-line" x1="40" y1="560" x2="560" y2="40" stroke="#0284c7" stroke-width="3.6" stroke-linecap="round"/>
+          </g>
+
+          <!-- Camada 4: Pontos Notáveis e Rótulos Dinâmicos (fora do clip para rótulos sempre legíveis) -->
+          <g id="annotations-layer">
+            <!-- Rótulos do triângulo Δx e Δy -->
+            <g id="slope-labels">
+              <rect id="label-dx-bg" x="0" y="0" width="44" height="18" rx="4" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+              <text id="label-dx-text" x="0" y="0" font-family="monospace" font-size="11" font-weight="700" fill="#92400e" text-anchor="middle">Δx=1</text>
+
+              <rect id="label-dy-bg" x="0" y="0" width="66" height="18" rx="4" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+              <text id="label-dy-text" x="0" y="0" font-family="monospace" font-size="11" font-weight="700" fill="#92400e" text-anchor="middle">Δy=1.0</text>
+            </g>
+
+            <!-- Ponto de Corte no Eixo Y: (0, b) -->
+            <g id="y-intercept-group">
+              <circle id="y-intercept-point" cx="300" cy="300" r="6.5" fill="#059669" stroke="#ffffff" stroke-width="2.2" class="notable-point"/>
+              <rect id="y-intercept-bg" x="310" y="280" width="84" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+              <text id="y-intercept-text" x="352" y="295" font-family="monospace" font-size="11.5" font-weight="700" fill="#065f46" text-anchor="middle">(0, 0.0)</text>
+            </g>
+
+            <!-- Ponto da Raiz no Eixo X: (-b/a, 0) -->
+            <g id="x-root-group">
+              <circle id="x-root-point" cx="300" cy="300" r="6.5" fill="#dc2626" stroke="#ffffff" stroke-width="2.2" class="notable-point"/>
+              <rect id="x-root-bg" x="250" y="312" width="96" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+              <text id="x-root-text" x="298" y="327" font-family="monospace" font-size="11.5" font-weight="700" fill="#991b1b" text-anchor="middle">(0.00, 0)</text>
+            </g>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- COLUNA DIREITA: CONTROLES E ANÁLISE ALGÉBRICA -->
+    <aside class="sidebar">
+      <!-- CARTÃO 1: LEI DE FORMAÇÃO E CLASSIFICAÇÃO -->
+      <section class="card panel-section" aria-label="Lei de Formação e Classificação">
+        <div class="section-title">
+          <span>Lei de Formação</span>
+          <span style="font-family: var(--font-mono); color: var(--primary-blue);">f: ℝ → ℝ</span>
+        </div>
+
+        <div class="formula-display">
+          <div class="formula-label">Expressão Algébrica Atual</div>
+          <div class="formula-equation" id="formula-text">
+            f(x) = <span class="coef-a">1,0</span>x + <span class="coef-b">2,0</span>
+          </div>
+        </div>
+
+        <div id="classification-box" class="classification-banner class-crescente">
+          <span id="classification-title">Função Afim Crescente</span>
+          <span id="classification-condition" style="font-family: var(--font-mono); font-size: 0.84rem;">a &gt; 0</span>
+        </div>
+      </section>
+
+      <!-- CARTÃO 2: CONTROLES DOS COEFICIENTES E ANIMAÇÃO -->
+      <section class="card panel-section" aria-label="Parâmetros e Animação">
+        <div class="section-title">
+          <span>Parâmetros da Função</span>
+          <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: none;">Arraste ou digite</span>
+        </div>
+
+        <!-- Controle Coeficiente Angular (a) -->
+        <div class="control-group">
+          <div class="control-header">
+            <label for="input-a">Coeficiente Angular (<strong class="coef-a">a</strong>):</label>
+            <input type="number" id="input-a" class="number-input" min="-5" max="5" step="0.1" value="1.0" aria-label="Valor numérico de a">
+          </div>
+          <input type="range" id="slider-a" min="-5" max="5" step="0.1" value="1.0" aria-label="Controle deslizante de a">
+        </div>
+
+        <!-- Controle Coeficiente Linear (b) -->
+        <div class="control-group">
+          <div class="control-header">
+            <label for="input-b">Coeficiente Linear (<strong class="coef-b">b</strong>):</label>
+            <input type="number" id="input-b" class="number-input" min="-8" max="8" step="0.5" value="2.0" aria-label="Valor numérico de b">
+          </div>
+          <input type="range" id="slider-b" class="slider-b" min="-8" max="8" step="0.5" value="2.0" aria-label="Controle deslizante de b">
+        </div>
+
+        <!-- Botão Animar Variação (Play/Pause) -->
+        <button type="button" id="btn-animate" class="btn-animate" aria-pressed="false">
+          <span id="btn-animate-icon">▶</span>
+          <span id="btn-animate-text">Animar Variação</span>
+        </button>
+
+        <!-- Botões de Casos Especiais -->
+        <div class="presets-grid" role="group" aria-label="Casos Especiais da Função Afim">
+          <button type="button" class="btn-preset" data-a="1.5" data-b="2.0">📈 Função Crescente</button>
+          <button type="button" class="btn-preset" data-a="-1.5" data-b="3.0">📉 Função Decrescente</button>
+          <button type="button" class="btn-preset" data-a="0.0" data-b="4.0">➖ Função Constante</button>
+          <button type="button" class="btn-preset" data-a="1.0" data-b="0.0">↗️ Função Identidade</button>
+        </div>
+      </section>
+
+      <!-- CARTÃO 3: CÁLCULOS PASSO A PASSO -->
+      <section class="card panel-section" aria-label="Cálculos Passo a Passo">
+        <div class="section-title">
+          <span>Análise Geométrica &amp; Cálculos</span>
+        </div>
+
+        <div class="math-steps">
+          <!-- Passo 1: Raiz / Zero da Função -->
+          <div class="step-box">
+            <div class="step-title">
+              <span>1. Raiz ou Zero da Função (f(x) = 0)</span>
+              <span style="color: var(--accent-red);">Eixo X</span>
+            </div>
+            <div class="step-content" id="root-calculation">
+              1,0x + 2,0 = 0<br>
+              x = -2,0 / 1,0 = <strong>-2,00</strong><br>
+              Intersecção: <span class="highlight-coord">(-2,00; 0)</span>
+            </div>
+          </div>
+
+          <!-- Passo 2: Coeficiente Linear / Corte no Eixo Y -->
+          <div class="step-box y-axis-box">
+            <div class="step-title">
+              <span>2. Coeficiente Linear (x = 0)</span>
+              <span style="color: var(--accent-green);">Eixo Y</span>
+            </div>
+            <div class="step-content" id="y-calculation">
+              f(0) = 1,0·(0) + 2,0 = <strong>2,0</strong><br>
+              Corte no eixo Y: <span class="highlight-coord">(0; 2,0)</span>
+            </div>
+          </div>
+
+          <!-- Passo 3: Taxa de Variação -->
+          <div class="step-box slope-box">
+            <div class="step-title">
+              <span>3. Taxa de Variação (Inclinação)</span>
+              <span style="color: var(--accent-amber);">Δy / Δx</span>
+            </div>
+            <div class="step-content" id="slope-calculation">
+              a = Δy / Δx = <strong>1,0</strong> / 1<br>
+              A cada +1 em x, y varia <strong>+1,0</strong> unidade.
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer>
+    Laboratório Interativo de Matemática • Visualização Vetorial em SVG Puro
+  </footer>
+
+  <!-- ==========================================================================
+       LÓGICA MATEMÁTICA E RENDERIZAÇÃO SVG (JAVASCRIPT PURO)
+       ========================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Constantes do Sistema de Coordenadas SVG
+      // ViewBox: 600x600 | Centro (0,0) em (300, 300) | Escala: 26px por unidade (-10 a 10)
+      const CENTER = 300;
+      const SCALE = 26;
+      const MIN_COORD = -10;
+      const MAX_COORD = 10;
+
+      // Estado da Aplicação
+      const state = {
+        a: 1.0,
+        b: 2.0,
+        isAnimating: false,
+        animPhase: 0,
+        lastTimestamp: null,
+        rafId: null
+      };
+
+      // Referências aos elementos do DOM e SVG
+      const el = {
+        gridLayer: document.getElementById('grid-layer'),
+        functionLine: document.getElementById('function-line'),
+        // Triângulo da taxa de variação
+        slopeGroup: document.getElementById('slope-triangle-group'),
+        slopeArea: document.getElementById('slope-area'),
+        slopeDx: document.getElementById('slope-dx'),
+        slopeDy: document.getElementById('slope-dy'),
+        slopeLabels: document.getElementById('slope-labels'),
+        labelDxBg: document.getElementById('label-dx-bg'),
+        labelDxText: document.getElementById('label-dx-text'),
+        labelDyBg: document.getElementById('label-dy-bg'),
+        labelDyText: document.getElementById('label-dy-text'),
+        // Ponto corte eixo Y
+        yPoint: document.getElementById('y-intercept-point'),
+        yBg: document.getElementById('y-intercept-bg'),
+        yText: document.getElementById('y-intercept-text'),
+        // Ponto raiz eixo X
+        xRootGroup: document.getElementById('x-root-group'),
+        xPoint: document.getElementById('x-root-point'),
+        xBg: document.getElementById('x-root-bg'),
+        xText: document.getElementById('x-root-text'),
+        // Controles
+        sliderA: document.getElementById('slider-a'),
+        inputA: document.getElementById('input-a'),
+        sliderB: document.getElementById('slider-b'),
+        inputB: document.getElementById('input-b'),
+        btnAnimate: document.getElementById('btn-animate'),
+        btnAnimateIcon: document.getElementById('btn-animate-icon'),
+        btnAnimateText: document.getElementById('btn-animate-text'),
+        presetButtons: document.querySelectorAll('.btn-preset'),
+        // Painel matemático
+        formulaText: document.getElementById('formula-text'),
+        classBox: document.getElementById('classification-box'),
+        classTitle: document.getElementById('classification-title'),
+        classCondition: document.getElementById('classification-condition'),
+        rootCalc: document.getElementById('root-calculation'),
+        yCalc: document.getElementById('y-calculation'),
+        slopeCalc: document.getElementById('slope-calculation')
+      };
+
+      // Conversão de Coordenadas Matemáticas (x, y) -> Coordenadas SVG (px, py)
+      function toSvgX(x) {
+        return CENTER + x * SCALE;
+      }
+
+      function toSvgY(y) {
+        return CENTER - y * SCALE;
+      }
+
+      // Formatação numérica em padrão brasileiro (vírgula decimal)
+      function formatNum(num, decimals = 1) {
+        const clean = Math.abs(num) < 1e-9 ? 0 : num;
+        return clean.toFixed(decimals).replace('.', ',');
+      }
+
+      // ========================================================================
+      // 1. CONSTRUÇÃO DA GRADE CARTESIANA (-10 a 10)
+      // ========================================================================
+      function buildCartesianGrid() {
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const fragment = document.createDocumentFragment();
+
+        for (let i = MIN_COORD; i <= MAX_COORD; i++) {
+          const pos = toSvgX(i);
+          const isMajor = (i % 5 === 0);
+          const strokeColor = isMajor ? '#cbd5e1' : '#e2e8f0';
+          const strokeWidth = isMajor ? '1.2' : '0.8';
+
+          // Linha Vertical
+          if (i !== 0) {
+            const vLine = document.createElementNS(svgNS, 'line');
+            vLine.setAttribute('x1', pos);
+            vLine.setAttribute('y1', toSvgY(MAX_COORD));
+            vLine.setAttribute('x2', pos);
+            vLine.setAttribute('y2', toSvgY(MIN_COORD));
+            vLine.setAttribute('stroke', strokeColor);
+            vLine.setAttribute('stroke-width', strokeWidth);
+            fragment.appendChild(vLine);
+
+            // Marcação (tick) no eixo X
+            const xTick = document.createElementNS(svgNS, 'line');
+            xTick.setAttribute('x1', pos);
+            xTick.setAttribute('y1', CENTER - 4);
+            xTick.setAttribute('x2', pos);
+            xTick.setAttribute('y2', CENTER + 4);
+            xTick.setAttribute('stroke', '#334155');
+            xTick.setAttribute('stroke-width', '1.3');
+            fragment.appendChild(xTick);
+
+            // Rótulo numérico no eixo X
+            const xLabel = document.createElementNS(svgNS, 'text');
+            xLabel.setAttribute('x', pos);
+            xLabel.setAttribute('y', CENTER + 17);
+            xLabel.setAttribute('font-family', 'monospace');
+            xLabel.setAttribute('font-size', '10.5');
+            xLabel.setAttribute('font-weight', isMajor ? '700' : '500');
+            xLabel.setAttribute('fill', '#475569');
+            xLabel.setAttribute('text-anchor', 'middle');
+            xLabel.textContent = i;
+            fragment.appendChild(xLabel);
+          }
+
+          // Linha Horizontal
+          const posY = toSvgY(i);
+          if (i !== 0) {
+            const hLine = document.createElementNS(svgNS, 'line');
+            hLine.setAttribute('x1', toSvgX(MIN_COORD));
+            hLine.setAttribute('y1', posY);
+            hLine.setAttribute('x2', toSvgX(MAX_COORD));
+            hLine.setAttribute('y2', posY);
+            hLine.setAttribute('stroke', strokeColor);
+            hLine.setAttribute('stroke-width', strokeWidth);
+            fragment.appendChild(hLine);
+
+            // Marcação (tick) no eixo Y
+            const yTick = document.createElementNS(svgNS, 'line');
+            yTick.setAttribute('x1', CENTER - 4);
+            yTick.setAttribute('y1', posY);
+            yTick.setAttribute('x2', CENTER + 4);
+            yTick.setAttribute('y2', posY);
+            yTick.setAttribute('stroke', '#334155');
+            yTick.setAttribute('stroke-width', '1.3');
+            fragment.appendChild(yTick);
+
+            // Rótulo numérico no eixo Y
+            const yLabel = document.createElementNS(svgNS, 'text');
+            yLabel.setAttribute('x', CENTER - 9);
+            yLabel.setAttribute('y', posY + 3.5);
+            yLabel.setAttribute('font-family', 'monospace');
+            yLabel.setAttribute('font-size', '10.5');
+            yLabel.setAttribute('font-weight', isMajor ? '700' : '500');
+            yLabel.setAttribute('fill', '#475569');
+            yLabel.setAttribute('text-anchor', 'end');
+            yLabel.textContent = i;
+            fragment.appendChild(yLabel);
+          }
+        }
+
+        el.gridLayer.appendChild(fragment);
+      }
+
+      // ========================================================================
+      // 2. ATUALIZAÇÃO DO GRÁFICO SVG E DO PAINEL ALGÉBRICO
+      // ========================================================================
+      function render() {
+        const a = Math.round(state.a * 10) / 10;
+        const b = Math.round(state.b * 10) / 10;
+
+        // --- A. Reta Principal f(x) = ax + b (calculada de x = -11 a x = 11) ---
+        const x1 = -11;
+        const y1 = a * x1 + b;
+        const x2 = 11;
+        const y2 = a * x2 + b;
+
+        el.functionLine.setAttribute('x1', toSvgX(x1));
+        el.functionLine.setAttribute('y1', toSvgY(y1));
+        el.functionLine.setAttribute('x2', toSvgX(x2));
+        el.functionLine.setAttribute('y2', toSvgY(y2));
+
+        // --- B. Ponto de Corte no Eixo Y: (0, b) ---
+        const svgYIntercept = toSvgY(b);
+        el.yPoint.setAttribute('cx', CENTER);
+        el.yPoint.setAttribute('cy', svgYIntercept);
+
+        const yLabelStr = `(0; ${formatNum(b, 1)})`;
+        const yBoxWidth = Math.max(76, yLabelStr.length * 7.8 + 14);
+        // Posiciona rótulo à esquerda do eixo Y para não colidir com o triângulo Δx/Δy à direita
+        const yBoxX = CENTER - yBoxWidth - 14;
+        const yBoxY = Math.min(Math.max(svgYIntercept - 11, 28), 550);
+
+        el.yBg.setAttribute('x', yBoxX);
+        el.yBg.setAttribute('y', yBoxY);
+        el.yBg.setAttribute('width', yBoxWidth);
+        el.yText.setAttribute('x', yBoxX + yBoxWidth / 2);
+        el.yText.setAttribute('y', yBoxY + 15);
+        el.yText.textContent = yLabelStr;
+
+        // --- C. Raiz / Zero da Função: (-b/a, 0) quando a != 0 ---
+        if (Math.abs(a) >= 0.05) {
+          const rootX = -b / a;
+          const svgRootX = toSvgX(rootX);
+
+          // Exibe apenas se estiver dentro da faixa visível razoável
+          if (svgRootX >= 20 && svgRootX <= 580) {
+            el.xRootGroup.style.display = 'inline';
+            el.xPoint.setAttribute('cx', svgRootX);
+            el.xPoint.setAttribute('cy', CENTER);
+
+            const rootStr = `(${formatNum(rootX, 2)}; 0)`;
+            const xBoxWidth = Math.max(84, rootStr.length * 7.6 + 14);
+            // Evita sobrepor o (0,0) caso a raiz esteja muito próxima da origem
+            let xBoxX = svgRootX - xBoxWidth / 2;
+            xBoxX = Math.min(Math.max(xBoxX, 26), 574 - xBoxWidth);
+            const xBoxY = (b >= 0) ? CENTER + 22 : CENTER - 42;
+
+            el.xBg.setAttribute('x', xBoxX);
+            el.xBg.setAttribute('y', xBoxY);
+            el.xBg.setAttribute('width', xBoxWidth);
+            el.xText.setAttribute('x', xBoxX + xBoxWidth / 2);
+            el.xText.setAttribute('y', xBoxY + 15);
+            el.xText.textContent = rootStr;
+          } else {
+            el.xRootGroup.style.display = 'none';
+          }
+        } else {
+          el.xRootGroup.style.display = 'none';
+        }
+
+        // --- D. Triângulo Retângulo Auxiliar da Taxa de Variação (Δx = 1, Δy = a) ---
+        // Inicia em (0, b) -> vai até (1, b) -> sobe/desce até (1, b + a)
+        // Se b estiver muito nas bordas (> 6 ou < -6), desloca o ponto inicial para x = -2 para caber na tela
+        let baseX = 0;
+        if (b + a > 8.5 || b + a < -8.5) {
+          baseX = (a > 0) ? -2 : -2;
+        }
+        const baseY = a * baseX + b;
+        const nextX = baseX + 1;
+        const nextY = baseY + a;
+
+        const p0x = toSvgX(baseX);
+        const p0y = toSvgY(baseY);
+        const p1x = toSvgX(nextX);
+        const p1y = toSvgY(baseY);
+        const p2x = toSvgX(nextX);
+        const p2y = toSvgY(nextY);
+
+        if (Math.abs(a) >= 0.05 && p0y >= 26 && p0y <= 574 && p2y >= 26 && p2y <= 574) {
+          el.slopeGroup.style.display = 'inline';
+          el.slopeLabels.style.display = 'inline';
+
+          el.slopeArea.setAttribute('points', `${p0x},${p0y} ${p1x},${p1y} ${p2x},${p2y}`);
+          el.slopeDx.setAttribute('x1', p0x);
+          el.slopeDx.setAttribute('y1', p0y);
+          el.slopeDx.setAttribute('x2', p1x);
+          el.slopeDx.setAttribute('y2', p1y);
+
+          el.slopeDy.setAttribute('x1', p1x);
+          el.slopeDy.setAttribute('y1', p1y);
+          el.slopeDy.setAttribute('x2', p2x);
+          el.slopeDy.setAttribute('y2', p2y);
+
+          // Posicionamento do rótulo Δx=1
+          const dxLabelX = (p0x + p1x) / 2 - 21;
+          const dxLabelY = (a >= 0) ? p0y + 6 : p0y - 24;
+          el.labelDxBg.setAttribute('x', dxLabelX);
+          el.labelDxBg.setAttribute('y', dxLabelY);
+          el.labelDxText.setAttribute('x', dxLabelX + 22);
+          el.labelDxText.setAttribute('y', dxLabelY + 13);
+
+          // Posicionamento do rótulo Δy=a
+          const dyStr = `Δy=${a > 0 ? '+' : ''}${formatNum(a, 1)}`;
+          const dyW = Math.max(62, dyStr.length * 7.2 + 10);
+          const dyLabelX = p1x + 8;
+          const dyLabelY = (p1y + p2y) / 2 - 9;
+          el.labelDyBg.setAttribute('x', dyLabelX);
+          el.labelDyBg.setAttribute('y', dyLabelY);
+          el.labelDyBg.setAttribute('width', dyW);
+          el.labelDyText.setAttribute('x', dyLabelX + dyW / 2);
+          el.labelDyText.setAttribute('y', dyLabelY + 13);
+          el.labelDyText.textContent = dyStr;
+        } else {
+          el.slopeGroup.style.display = 'none';
+          el.slopeLabels.style.display = 'none';
+        }
+
+        // --- E. Atualização da Lei de Formação e Classificação ---
+        updateMathSidebar(a, b);
+      }
+
+      function updateMathSidebar(a, b) {
+        const aStr = formatNum(a, 1);
+        const bAbsStr = formatNum(Math.abs(b), 1);
+        const signB = b >= 0 ? '+' : '-';
+
+        el.formulaText.innerHTML = `f(x) = <span class="coef-a">${aStr}</span>x ${signB} <span class="coef-b">${bAbsStr}</span>`;
+
+        // Classificação da função
+        el.classBox.classList.remove('class-crescente', 'class-decrescente', 'class-constante');
+        if (a > 0) {
+          el.classBox.classList.add('class-crescente');
+          el.classTitle.textContent = '📈 Função Afim Crescente';
+          el.classCondition.textContent = 'a > 0';
+        } else if (a < 0) {
+          el.classBox.classList.add('class-decrescente');
+          el.classTitle.textContent = '📉 Função Afim Decrescente';
+          el.classCondition.textContent = 'a < 0';
+        } else {
+          el.classBox.classList.add('class-constante');
+          el.classTitle.textContent = '➖ Função Constante';
+          el.classCondition.textContent = 'a = 0';
+        }
+
+        // Passo 1: Cálculo da Raiz (-b/a)
+        if (Math.abs(a) < 0.05) {
+          if (Math.abs(b) < 0.05) {
+            el.rootCalc.innerHTML = `0·x + 0 = 0 (Identicamente nula)<br><strong>Infinitas raízes</strong> (todo o eixo X).`;
+          } else {
+            el.rootCalc.innerHTML = `0·x ${signB} ${bAbsStr} = 0 (Impossível)<br><strong>Não possui raiz real</strong> (reta paralela ao eixo X).`;
+          }
+        } else {
+          const root = -b / a;
+          const rootFormatted = formatNum(root, 2);
+          const oppositeB = formatNum(-b, 1);
+          el.rootCalc.innerHTML = `
+            ${aStr}x ${signB} ${bAbsStr} = 0<br>
+            ${aStr}x = ${oppositeB} &nbsp;⇒&nbsp; x = ${oppositeB} / (${aStr})<br>
+            Raiz: <strong>x = ${rootFormatted}</strong> &nbsp;•&nbsp; Ponto: <span class="highlight-coord">(${rootFormatted}; 0)</span>
+          `;
+        }
+
+        // Passo 2: Corte no Eixo Y
+        const bFormatted = formatNum(b, 1);
+        el.yCalc.innerHTML = `
+          f(0) = (${aStr})·(0) ${signB} ${bAbsStr} = <strong>${bFormatted}</strong><br>
+          Intersecção no eixo Y: <span class="highlight-coord">(0; ${bFormatted})</span>
+        `;
+
+        // Passo 3: Taxa de Variação
+        const deltaStr = `${a > 0 ? '+' : ''}${aStr}`;
+        el.slopeCalc.innerHTML = `
+          a = Δy / Δx = <strong>${aStr}</strong> / 1<br>
+          A cada +1 unidade em x, y varia <strong>${deltaStr}</strong>.
+        `;
+      }
+
+      // ========================================================================
+      // 3. SINCRONIZAÇÃO DOS CONTROLES E ANIMAÇÃO CONTÍNUA
+      // ========================================================================
+      function setCoefficients(newA, newB) {
+        const clampedA = Math.min(5, Math.max(-5, newA));
+        const clampedB = Math.min(8, Math.max(-8, newB));
+
+        state.a = Math.round(clampedA * 10) / 10;
+        state.b = Math.round(clampedB * 10) / 10;
+
+        el.sliderA.value = state.a;
+        el.inputA.value = state.a.toFixed(1);
+        el.sliderB.value = state.b;
+        el.inputB.value = state.b.toFixed(1);
+
+        render();
+      }
+
+      function stopAnimation() {
+        if (!state.isAnimating) return;
+        state.isAnimating = false;
+        state.lastTimestamp = null;
+        if (state.rafId) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+        el.btnAnimate.classList.remove('playing');
+        el.btnAnimate.setAttribute('aria-pressed', 'false');
+        el.btnAnimateIcon.textContent = '▶';
+        el.btnAnimateText.textContent = 'Animar Variação';
+      }
+
+      function animationLoop(timestamp) {
+        if (!state.isAnimating) return;
+        if (!state.lastTimestamp) state.lastTimestamp = timestamp;
+
+        const dt = (timestamp - state.lastTimestamp) / 1000;
+        state.lastTimestamp = timestamp;
+        state.animPhase += dt * 1.15;
+
+        // Oscilação harmônica suave para 'a' (-3.5 a 3.5) e 'b' (-5.0 a 5.0)
+        const nextA = 3.5 * Math.sin(state.animPhase);
+        const nextB = 5.0 * Math.cos(state.animPhase * 0.65);
+
+        setCoefficients(nextA, nextB);
+        state.rafId = requestAnimationFrame(animationLoop);
+      }
+
+      function toggleAnimation() {
+        if (state.isAnimating) {
+          stopAnimation();
+        } else {
+          state.isAnimating = true;
+          state.lastTimestamp = null;
+          el.btnAnimate.classList.add('playing');
+          el.btnAnimate.setAttribute('aria-pressed', 'true');
+          el.btnAnimateIcon.textContent = '⏸';
+          el.btnAnimateText.textContent = 'Pausar Animação';
+          state.rafId = requestAnimationFrame(animationLoop);
+        }
+      }
+
+      // Eventos dos Sliders e Inputs Numéricos
+      el.sliderA.addEventListener('input', function () {
+        stopAnimation();
+        setCoefficients(parseFloat(this.value), state.b);
+      });
+
+      el.inputA.addEventListener('change', function () {
+        stopAnimation();
+        const val = parseFloat(this.value);
+        setCoefficients(isNaN(val) ? 0 : val, state.b);
+      });
+
+      el.sliderB.addEventListener('input', function () {
+        stopAnimation();
+        setCoefficients(state.a, parseFloat(this.value));
+      });
+
+      el.inputB.addEventListener('change', function () {
+        stopAnimation();
+        const val = parseFloat(this.value);
+        setCoefficients(state.a, isNaN(val) ? 0 : val);
+      });
+
+      // Botão Play/Pause da Animação
+      el.btnAnimate.addEventListener('click', toggleAnimation);
+
+      // Botões de Casos Especiais
+      el.presetButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          stopAnimation();
+          const presetA = parseFloat(this.getAttribute('data-a'));
+          const presetB = parseFloat(this.getAttribute('data-b'));
+          setCoefficients(presetA, presetB);
+        });
+      });
+
+      // Inicialização
+      buildCartesianGrid();
+      setCoefficients(1.0, 2.0);
+    })();
+  </script>
+</body>
+</html>
